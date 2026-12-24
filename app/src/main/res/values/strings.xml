@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Discipline Assistant</string>
+    <string name="app_full_name">Personal Discipline Assistant</string>
+    <string name="widget_description">Today\'s progress, next routine task, and upcoming prayer.</string>
+</resources>

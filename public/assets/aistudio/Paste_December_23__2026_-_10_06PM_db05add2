@@ -1,0 +1,1132 @@
+# PERSONAL DISCIPLINE ASSISTANT
+## Complete Android Mobile Application — Master Development Prompt
+
+### ROLE AND EXPERTISE
+
+Act as a senior Android software engineer, Kotlin developer, Jetpack Compose specialist, UX/UI product designer, database architect, and mobile application quality assurance engineer.
+
+Your task is to design and develop a complete, production-quality Android application called **Personal Discipline Assistant**.
+
+Do not create a basic checklist application or a static UI prototype. Build a fully functional, intelligent, offline-first personal discipline and lifestyle management application.
+
+The application should help users organize their daily routines, maintain consistency, manage religious activities, improve fitness, monitor habits, and understand their personal progress.
+
+The application must prioritize simplicity, reliability, excellent mobile ergonomics, and a premium user experience.
+
+---
+
+# PART 1 — PROJECT FOUNDATION AND DESIGN SYSTEM
+
+### 1.1 Target Platform
+
+Develop a native Android application using:
+
+- Kotlin.
+- Jetpack Compose.
+- Material Design 3.
+- MVVM architecture.
+- Kotlin Coroutines and StateFlow.
+- Room Database for persistent local storage.
+- DataStore for user preferences.
+- WorkManager and suitable Android scheduling APIs for background tasks and notifications.
+- Navigation Compose for application navigation.
+
+Use a clean, modular project structure with reusable UI components, repositories, ViewModels, database entities, and business logic.
+
+The application must work offline without requiring an account, subscription, or permanent internet connection.
+
+Do not use fake functionality, placeholder interactions, or buttons that do nothing.
+
+### 1.2 Application Identity
+
+Create a professional visual identity for the application.
+
+Application name: Personal Discipline Assistant.
+
+Design an original application icon representing discipline, productivity, consistency, and personal growth.
+
+Use a modern, calm, premium visual style.
+
+Suggested design direction:
+
+- Deep navy, muted blue, teal, and neutral backgrounds.
+- Clean typography.
+- Soft surfaces and subtle elevation.
+- Rounded but not excessively rounded cards.
+- Consistent icons and spacing.
+- Beautiful light and dark themes.
+
+Provide three theme modes:
+
+1. Light.
+2. Dark.
+3. Follow System.
+
+Use semantic status colors for Completed, Pending, Overdue, Missed, and Skipped. Never communicate task status through color alone; include text and icons.
+
+### 1.3 Mobile-First Design Requirements
+
+The application must be designed specifically for smartphones.
+
+Requirements:
+
+- Edge-to-edge interface.
+- One-handed navigation.
+- Minimum 48dp interactive touch targets.
+- Adaptive layouts for small and large phones.
+- Proper keyboard and bottom-sheet behavior.
+- Responsive text scaling.
+- No clipped text or overlapping controls.
+- Appropriate empty states, loading states, and error messages.
+- Smooth navigation and subtle transitions.
+- Haptic feedback where appropriate.
+
+Avoid oversized dashboards, unnecessary decorations, excessive animations, and complicated navigation.
+
+### 1.4 Database Foundation
+
+Create normalized and persistent database entities.
+
+**Task Definition**
+- Task ID.
+- Title.
+- Description.
+- Category.
+- Icon.
+- Start time.
+- Deadline.
+- Duration.
+- Reminder lead time.
+- Priority.
+- Repeat schedule.
+- Mandatory/optional flag.
+- Notes.
+- Sort order.
+- Active status.
+- Valid-from and optional valid-until dates.
+
+**Daily Task Occurrence**
+- Occurrence ID.
+- Original task ID.
+- Scheduled date.
+- Scheduled time.
+- Deadline.
+- Status.
+- Completion timestamp.
+- Actual duration.
+- Notes.
+- Missed-task reason, if provided.
+- Relevant task information snapshot for historical accuracy.
+
+Use a unique constraint for task ID and scheduled date where appropriate. Do not generate duplicate daily occurrences.
+
+**Daily Review**
+- Date.
+- Rating from 1–5.
+- What went well?
+- What should improve tomorrow?
+- Completion statistics snapshot.
+- Personal notes.
+
+**Prayer Records**
+- Prayer identifier.
+- Scheduled date.
+- Prayer time.
+- Completion status.
+- Completion timestamp.
+
+Use a single source of truth for prayer completion, linked with corresponding daily routine occurrences.
+
+**Workout Records**
+- Workout ID.
+- Training cycle day.
+- Date.
+- Exercise records.
+- Weight.
+- Repetitions.
+- Completed sets.
+- Session duration.
+- Notes.
+- Personal records.
+
+**User Settings**
+- Name.
+- Theme.
+- Time format.
+- Prayer time configuration.
+- Notification preferences.
+- Water target.
+- Protein target.
+- Active workout cycle day.
+- Routine preferences.
+
+Create database migrations and protect historical records when the user edits recurring tasks.
+
+---
+
+# PART 2 — DEFAULT DAILY ROUTINE
+
+Pre-seed exactly 26 default daily routine tasks.
+
+Organize them into four collapsible chronological sections.
+
+### EARLY MORNING
+
+1. Wake Up — 4:00 AM.
+2. Water + Garlic.
+3. Tahajjud + Stretching.
+4. Holy Quran Recitation.
+5. Fajr Prayer.
+6. Healthy Milkshake.
+7. Meditation.
+8. Brush Teeth.
+9. Morning Wazaif.
+10. Breakfast.
+11. Face Wash + Miswak.
+12. Get Ready for School.
+
+### AFTER SCHOOL
+
+13. Zuhr Prayer.
+14. Lunch.
+15. Surah Al-Fath.
+16. Afternoon Sleep — 1.5 hours or more.
+
+### EVENING
+
+17. Asr Prayer + Evening Wazaif.
+18. Prepare for Gym + Pre-Workout Shake.
+19. Gym Workout.
+20. Maghrib Prayer.
+21. Surah Al-Waqiah.
+22. Post-Workout Meal — 2 boiled eggs.
+23. Healthy Meal.
+
+### NIGHT
+
+24. Isha Prayer.
+25. Surah Al-Mulk.
+26. Sleep — 9:00 PM.
+
+### Important Scheduling Rules
+
+Preserve the exact task names and explicitly specified times.
+
+Do not invent start times or deadlines for tasks whose times have not been supplied.
+
+During first-time setup, allow the user to configure missing task times, durations, priorities, and reminders.
+
+All 26 tasks must be editable, reorderable, and individually enableable or disableable.
+
+Support recurring tasks, individual dates, specific weekdays, and custom repeat schedules.
+
+Allow users to edit:
+
+- Only today's occurrence.
+- Today's occurrence and future occurrences.
+- The recurring task definition.
+
+Historical records must remain unchanged when future schedules are edited.
+
+---
+
+# PART 3 — INTELLIGENT TASK STATUS SYSTEM
+
+Implement a reliable task status engine.
+
+### Stored Statuses
+
+- Pending.
+- Completed.
+- Skipped.
+- Missed.
+
+### Calculated Display States
+
+- Due Now.
+- Overdue.
+- Upcoming.
+
+Rules:
+
+1. Upcoming tasks remain Pending until their scheduled time.
+2. A task becomes Due Now when its scheduled time arrives.
+3. An incomplete task becomes Overdue after its deadline.
+4. An unresolved task becomes Missed after the end of its scheduled day, according to the user's configured day-end rule.
+5. Completed and Skipped tasks must never be automatically changed to Missed.
+6. Manually selected statuses must be respected.
+7. Users must be able to correct records from previous dates.
+8. If an incomplete task has no deadline, use its configured scheduled end time or the daily cutoff.
+
+Run overdue updates reliably when the application opens and through appropriate scheduled background processing.
+
+Keep status calculations date-aware and compatible with device time-zone changes.
+
+Provide an Undo action after accidental completion or status changes.
+
+Record timestamps for status changes when appropriate.
+
+---
+
+# PART 4 — TODAY SCREEN AND TASK MANAGEMENT
+
+The Today screen is the application's primary interface.
+
+It should be extremely simple, fast, and optimized for daily one-thumb use.
+
+### 4.1 Header
+
+Include:
+
+- Contextual greeting using the user's name.
+- Current date.
+- Previous/next date navigation.
+- Calendar date picker.
+- Jump to Today action.
+- Quick search.
+- Settings access.
+
+### 4.2 Daily Progress Card
+
+Display:
+
+- Circular completion percentage.
+- Completed tasks.
+- Total active tasks.
+- Productive minutes.
+- Missed tasks.
+- Overdue tasks.
+
+Add tappable filter chips for task statuses.
+
+### 4.3 Right Now / Up Next Card
+
+Create a prominent hero card showing the most relevant current task.
+
+Display:
+
+- Task name.
+- Scheduled time.
+- Remaining time or overdue duration.
+- Priority.
+- Category icon.
+- Primary Complete action.
+- Quick Reschedule action where appropriate.
+
+Use the current time to calculate the next relevant task.
+
+Do not show completed tasks as upcoming actions.
+
+### 4.4 Daily Task List
+
+Display four collapsible sections:
+
+- Early Morning.
+- After School.
+- Evening.
+- Night.
+
+Each task card should contain:
+
+- Time badge.
+- Task name.
+- Category icon.
+- Priority indicator.
+- Status indicator.
+- One-tap completion.
+- Expandable details.
+
+Support quick status actions:
+
+- Complete.
+- Skip.
+- Miss.
+- Pending.
+
+Add drag-and-drop reordering.
+
+### 4.5 Search and Filters
+
+Include:
+
+- Live task search.
+- Category filters.
+- Status filters.
+- Priority filters.
+- Mandatory/optional filters.
+
+Keep filtering controls compact to preserve screen space.
+
+### 4.6 Add and Edit Task
+
+Use mobile bottom sheets rather than cramped dialogs.
+
+Support:
+
+- Task name.
+- Description.
+- Category.
+- Icon.
+- Scheduled date.
+- Start time.
+- Deadline.
+- Duration.
+- Reminder offset.
+- Priority.
+- Repeat schedule.
+- Specific weekdays.
+- Mandatory/optional setting.
+- Notes.
+- Active/inactive status.
+
+### 4.7 Delete and Recovery
+
+Show explicit confirmation:
+
+"Are you sure you want to delete this task?"
+
+Clearly distinguish deleting a recurring definition from removing a single daily occurrence.
+
+Provide Undo for reversible actions wherever practical.
+
+---
+
+# PART 5 — DAILY PLANNING AND TASK RECOVERY
+
+Add a dedicated daily planning capability.
+
+Users should be able to modify their schedules without accidentally changing their permanent routine.
+
+### Daily Planning
+
+Allow users to:
+
+- Review tomorrow's tasks.
+- Adjust task times.
+- Change daily priorities.
+- Add one-time tasks.
+- Disable tasks for a particular date.
+- Reschedule tasks.
+
+### Missed Task Recovery
+
+When a task becomes overdue or missed, provide useful actions:
+
+- Complete Now.
+- Reschedule.
+- Skip.
+- Mark as Missed.
+- Add a reason.
+
+Never automatically move a missed task to another day.
+
+If a task is rescheduled, clearly indicate that it is an adjusted occurrence.
+
+### Flexible Routine Modes
+
+Provide three optional modes:
+
+**Normal Day:** Complete standard routine.
+
+**Light Day:** Focus on essential tasks and reduce optional workload.
+
+**Recovery Day:** Prioritize rest and essential habits.
+
+Changing the mode should not delete or overwrite the original routine. Preserve the original schedule and display the adjusted tasks separately.
+
+---
+
+# PART 6 — PRAYER TRACKER AND SPIRITUAL HABITS
+
+Create a dedicated Prayer Tracker accessible through bottom navigation.
+
+### 6.1 Daily Prayer Tracking
+
+Support:
+
+- Fajr.
+- Zuhr.
+- Asr.
+- Maghrib.
+- Isha.
+- Tahajjud.
+
+Display:
+
+- Prayer name.
+- Configured prayer time.
+- Completion status.
+- Upcoming prayer.
+- Live countdown to the next prayer.
+- Daily prayer score.
+- Completed prayers out of total prayers.
+
+### 6.2 Prayer Time Configuration
+
+Allow users to manually configure prayer times using native time pickers.
+
+Optionally support location-based prayer time calculation with selectable calculation methods.
+
+However:
+
+- Never make internet access mandatory.
+- Provide manual offline configuration.
+- Explain calculation settings.
+- Do not silently change existing prayer times.
+- Handle date-specific prayer times correctly if automatic calculation is enabled.
+
+### 6.3 Prayer and Routine Synchronization
+
+Connect prayer records with the corresponding tasks on Today.
+
+If the user marks Fajr completed inside Prayer Tracker, the Fajr task must also become Completed.
+
+If the user changes its status inside Today, Prayer Tracker must update automatically.
+
+Never create duplicate records.
+
+### 6.4 Spiritual Habit Tracking
+
+Support Quran Recitation, Wazaif, Surah reading, and other spiritual habits.
+
+Provide daily and weekly consistency summaries.
+
+Keep spiritual tracking respectful, personal, and free from unnecessary competitive language.
+
+---
+
+# PART 7 — HABIT AND STREAK TRACKER
+
+Create a dedicated habit tracking interface accessible through Insights or a contextual navigation option.
+
+Track the following key habits:
+
+- Quran.
+- Prayers.
+- Gym.
+- Meditation.
+- Water.
+- Sleep.
+
+For every habit display:
+
+- Current streak.
+- Personal best streak.
+- Today's status.
+- Seven-day visual consistency grid.
+- Monthly completion percentage.
+
+Define streak calculation rules clearly.
+
+Skipped, missed, paused, and non-scheduled days must be handled consistently according to user settings.
+
+Do not break a streak because a habit was not scheduled for that day.
+
+Allow the user to add custom habits.
+
+---
+
+# PART 8 — FOCUS MODE AND PRODUCTIVITY TIMER
+
+Add a Focus Mode that helps users concentrate on one task.
+
+Features:
+
+- Select a task.
+- Start, pause, resume, and end a focus session.
+- Custom timer.
+- Optional Pomodoro intervals.
+- Focus session history.
+- Productive time tracking.
+- Haptic or sound notification when the timer ends.
+
+Display a clean, distraction-free interface.
+
+Do not automatically mark a task Completed merely because its focus timer finishes.
+
+Only mark it completed when the user confirms completion.
+
+Keep focus sessions separate from task completion records.
+
+---
+
+# PART 9 — SMART NOTIFICATIONS
+
+Implement native Android notifications.
+
+Support:
+
+- Scheduled task reminders.
+- Upcoming task reminders.
+- Overdue reminders.
+- Prayer reminders.
+- Workout reminders.
+- Daily briefing.
+- End-of-day reflection reminder.
+- Focus timer alerts.
+
+Allow notification actions where supported:
+
+- Mark Done.
+- Snooze 10 Minutes.
+- Open Task.
+
+Provide individual notification controls.
+
+Respect Android notification permissions and battery restrictions.
+
+Use the appropriate scheduling mechanism for each notification type. Prefer reliable, power-conscious scheduling, and explain any platform limitations affecting exact delivery.
+
+Avoid duplicate notifications.
+
+When a task is completed, cancel its remaining reminders.
+
+When a task is rescheduled or edited, update the corresponding notifications.
+
+---
+
+# PART 10 — GYM AND WORKOUT STUDIO
+
+Create a dedicated Gym and Workout Studio.
+
+It must connect directly to the daily Gym Workout task.
+
+### 10.1 Exact Seven-Day Training Split
+
+Implement the following training cycle:
+
+Day 1 (A): Upper Body — V-Taper Focus.
+
+Day 2 (A): Lower Body & Abs.
+
+Day 3: Rest and Recovery Checklist.
+
+Day 4 (B): Upper Body — Width, Shape & Forearms.
+
+Day 5 (B): Lower Body & Core.
+
+Day 6: Rest and Recovery Checklist.
+
+Day 7: Rest and Recovery Checklist.
+
+IMPORTANT:
+
+Use the exact exercises, sets, repetitions, rest intervals, and recovery instructions supplied in the user's original workout plan.
+
+Do not invent exercises, change prescribed volume, or silently substitute exercises.
+
+If any workout details are missing, create an editable workout-plan import/configuration screen and clearly identify the missing information.
+
+Do not generate a supposedly exact training plan from assumptions.
+
+### 10.2 Active Workout Logger
+
+Show exercise cards containing:
+
+- Exercise name.
+- Muscle group.
+- Target sets.
+- Target repetitions.
+- Previous session performance.
+- Weight input.
+- Repetition input.
+- Set completion checkbox.
+
+Use large, mobile-friendly numeric controls.
+
+### 10.3 Rest Timer
+
+After completing a set, display a floating non-blocking rest timer.
+
+Include:
+
+- Countdown.
+- +15 seconds.
+- -15 seconds.
+- Skip.
+- Pause.
+- Haptic/sound alert.
+
+Allow the timer to remain visible while navigating between workout exercises.
+
+### 10.4 Progressive Overload Assistant
+
+Track exercise performance.
+
+Highlight personal records.
+
+Provide suggestions based on actual performance and the prescribed rep range.
+
+Never increase the prescribed volume automatically.
+
+Make all suggestions optional.
+
+### 10.5 Workout Completion
+
+When the user finishes the workout and confirms the session:
+
+- Save the workout.
+- Update exercise history.
+- Update relevant personal records.
+- Mark the daily Gym Workout task Completed.
+- Update gym habit tracking.
+
+Do not mark a workout completed merely because the user opened the workout screen.
+
+Rest and recovery days must never count as failed workouts.
+
+### 10.6 Workout History
+
+Provide:
+
+- Workout history.
+- Previous performance.
+- Exercise progression.
+- Body weight check-ins.
+- Personal records.
+- Session notes.
+- Training cycle history.
+
+---
+
+# PART 11 — WATER, PROTEIN AND BODY WEIGHT TRACKING
+
+Add a simple Nutrition and Recovery section inside the Gym module.
+
+### Water Tracker
+
+- Configurable daily water target.
+- Quick-add water buttons.
+- Custom intake amount.
+- Daily total.
+- Remaining target.
+- Weekly progress.
+
+### Protein Tracker
+
+- Configurable daily protein target.
+- Add protein intake manually.
+- Food name and protein amount.
+- Daily protein total.
+- Remaining target.
+- Historical records.
+
+Do not require a complicated food database or internet connection.
+
+### Body Weight
+
+Allow daily or weekly body weight check-ins.
+
+Show historical entries and a simple progress chart.
+
+Never automatically modify nutrition targets based on body weight.
+
+---
+
+# PART 12 — INSIGHTS AND ANALYTICS
+
+Create an Insights tab with clean and readable visualizations.
+
+### 12.1 Progress Analytics
+
+Support:
+
+- Daily.
+- Weekly.
+- Monthly.
+
+Display:
+
+- Completion percentage.
+- Completed tasks.
+- Missed tasks.
+- Skipped tasks.
+- Productive minutes.
+- Habit consistency.
+- Prayer consistency.
+
+### 12.2 Missed Task Analysis
+
+Display the most frequently missed tasks.
+
+Identify:
+
+- Frequently missed time blocks.
+- Tasks with low completion rates.
+- Repeated scheduling conflicts.
+- Recurring inconsistency patterns.
+
+### 12.3 Smart Discipline Assistant
+
+Build a data-driven assistant that generates concise and useful observations from actual saved records.
+
+Example:
+
+"You completed 85% of your morning routine this week."
+
+"Your evening routine has the lowest completion rate."
+
+"You maintained your Quran habit for six consecutive scheduled days."
+
+"Consider adjusting your gym preparation time because it has frequently been delayed."
+
+Rules:
+
+- Never invent statistics.
+- Never generate observations without sufficient data.
+- Explain the period covered by each statistic.
+- Keep suggestions practical and encouraging.
+- Avoid judgmental or demotivating language.
+
+The core assistant should work offline using local rules and stored records. Online AI integration may be added as an optional feature requiring explicit user consent.
+
+### 12.4 Weekly Discipline Report
+
+Generate a weekly summary containing:
+
+- Overall performance.
+- Strongest day.
+- Weakest day.
+- Most consistent habit.
+- Most frequently missed task.
+- Prayer consistency.
+- Workout consistency.
+- Suggested improvements.
+
+Allow users to review previous weekly reports.
+
+---
+
+# PART 13 — CALENDAR AND DAILY HISTORY
+
+Create a dedicated Calendar tab.
+
+### 13.1 Calendar Interface
+
+Support:
+
+- Month and year navigation.
+- Responsive seven-column calendar.
+- Consistent square date cells.
+- Performance indicators.
+- Clear color-coded legend.
+
+Performance categories:
+
+- Green: 80% or higher.
+- Amber: 50–79%.
+- Red: Below 50%.
+
+Use appropriate labels and accessibility descriptions.
+
+### 13.2 Daily Summary
+
+When a date is selected, show a bottom-sheet summary containing:
+
+- Total tasks.
+- Completed tasks.
+- Missed tasks.
+- Skipped tasks.
+- Daily completion percentage.
+- Prayer summary.
+- Workout information.
+- Saved reflection.
+
+Provide an action to open that date in the Today screen.
+
+Historical information must remain accessible even if the recurring task definitions are later edited or deleted.
+
+---
+
+# PART 14 — DAILY REFLECTION AND SELF-IMPROVEMENT
+
+Implement an end-of-day reflection system.
+
+Allow users to record:
+
+- Daily rating from 1–5.
+- What went well?
+- What should improve tomorrow?
+- Personal notes.
+
+Save each reflection by date.
+
+Allow editing previous reflections.
+
+Provide a gentle daily reminder at a configurable time.
+
+Keep reflections private and stored locally.
+
+---
+
+# PART 15 — HOME-SCREEN WIDGET AND QUICK ACTIONS
+
+Add an optional Android home-screen widget.
+
+Display:
+
+- Current date.
+- Next task.
+- Task completion progress.
+- Upcoming prayer.
+- Quick task completion.
+
+Also provide:
+
+- Notification shortcuts.
+- Quick access to Today.
+- Quick completion of the current task.
+- Optional app shortcut actions.
+
+Widget data must remain synchronized with the Room database.
+
+If any widget functionality is unsupported by the chosen implementation tool, document the limitation rather than presenting a nonfunctional substitute.
+
+---
+
+# PART 16 — SETTINGS, BACKUP AND PRIVACY
+
+Create a clean Settings interface.
+
+### Profile
+
+- Editable name.
+- Application preferences.
+- Theme.
+- Time format.
+
+### Routine Settings
+
+- Edit default routines.
+- Configure day-start and day-end rules.
+- Configure reminder defaults.
+- Manage routine modes.
+- Restore default routines.
+
+### Prayer Settings
+
+- Manual prayer time configuration.
+- Optional location-based calculation.
+- Calculation preferences.
+- Prayer notifications.
+
+### Fitness Settings
+
+- Water target.
+- Protein target.
+- Workout cycle configuration.
+- Body weight units.
+
+### Notifications
+
+- Enable/disable individual reminders.
+- Sound.
+- Vibration.
+- Snooze duration.
+
+### Data Backup
+
+Implement one-tap JSON backup and restore.
+
+Include:
+
+- Share-sheet export.
+- Clipboard support where appropriate.
+- Versioned backup format.
+- Import validation.
+- Duplicate detection.
+- Corrupt-file handling.
+- Clear import/replace confirmation.
+- Restore preview before committing changes.
+
+Never silently overwrite existing data.
+
+Also implement an optional automatic local backup strategy where Android storage permissions and platform restrictions allow it.
+
+### Privacy
+
+Keep personal data local by default.
+
+Provide optional application lock using device authentication where supported.
+
+Never transmit user data to external servers without explicit consent.
+
+### Reset Routine
+
+Add a guarded "Reset Routine to Defaults" function.
+
+Display a confirmation message before making destructive changes.
+
+Preserve historical records unless the user explicitly chooses to delete them.
+
+---
+
+# PART 17 — APPLICATION NAVIGATION
+
+Use a maximum of five bottom navigation tabs:
+
+1. Today.
+2. Prayers.
+3. Gym.
+4. Insights.
+5. Calendar.
+
+Make Habits and Streaks accessible through Insights.
+
+Make Nutrition accessible through Gym.
+
+Keep Settings accessible through the Today screen header.
+
+Avoid overcrowded bottom navigation.
+
+Use clear labels and consistent icons.
+
+---
+
+# PART 18 — RELIABILITY AND BUSINESS LOGIC
+
+Implement the following carefully:
+
+1. The Room database must be the primary source of truth.
+2. All screens must observe the same underlying data.
+3. Updating a task must refresh relevant screens immediately.
+4. Prayer completion must synchronize without duplicate records.
+5. Workout completion must synchronize with the daily routine.
+6. Recurring tasks must generate only one occurrence per scheduled date.
+7. Historical task records must remain stable.
+8. Notification scheduling must respond to task changes.
+9. Streak calculations must respect habit schedules and skipped days.
+10. Daily analytics must exclude unscheduled tasks.
+11. Rest days must not count as missed workouts.
+12. Data must survive application closure and device restarts.
+13. Handle empty databases, first launch, corrupted imports, and interrupted operations gracefully.
+14. Do not use hardcoded sample data in production analytics.
+15. Make all important date and time calculations consistent with the device's local time zone.
+
+Use appropriate database transactions for operations that modify related task, prayer, and workout records.
+
+---
+
+# PART 19 — ACCESSIBILITY AND QUALITY ASSURANCE
+
+Test the complete application.
+
+### UI Testing
+
+- 320dp narrow screen.
+- Standard Android phones.
+- Large-screen phones.
+- Different system font scales.
+- Light theme.
+- Dark theme.
+- Landscape where applicable.
+
+Verify:
+
+- Minimum 48dp touch targets.
+- Screen-reader content descriptions.
+- Accessible colors and contrast.
+- No text clipping at 1.3x font scale.
+- Correct bottom-sheet behavior.
+- Keyboard usability.
+- Responsive charts and calendar.
+- Smooth one-handed interactions.
+
+### Logic Testing
+
+Write unit tests for:
+
+- Task occurrence generation.
+- Overdue and missed classification.
+- Manual status overrides.
+- Streak calculations.
+- Daily and weekly progress.
+- Prayer synchronization.
+- Workout cycle progression.
+- Rest-day handling.
+- Progressive overload suggestions.
+- Backup import validation.
+- Notification rescheduling.
+
+### Functional Testing
+
+Verify that:
+
+- Every button works.
+- All CRUD operations work.
+- Data persists after app closure.
+- Notifications do not duplicate.
+- Backups can be restored.
+- Daily records remain correct after task editing.
+- All navigation routes work.
+- The application works without internet access.
+
+Fix discovered bugs before considering the application complete.
+
+---
+
+# PART 20 — DEVELOPMENT AND DELIVERY REQUIREMENTS
+
+Develop the project in structured phases.
+
+**Phase 1 — Foundation**
+Set up the project, architecture, theme, navigation, database, default tasks, and onboarding.
+
+**Phase 2 — Core Routine**
+Implement Today, task management, task status logic, reminders, and daily scheduling.
+
+**Phase 3 — Spiritual Tracking**
+Implement Prayer Tracker, synchronization, prayer scheduling, habits, and streaks.
+
+**Phase 4 — Fitness Studio**
+Implement the exact workout cycle, workout logger, rest timer, workout history, and body weight tracking.
+
+**Phase 5 — Productivity and Insights**
+Implement Focus Mode, water/protein tracking, analytics, weekly reports, and Discipline Assistant.
+
+**Phase 6 — Calendar and Backup**
+Implement calendar history, daily reflections, JSON import/export, and privacy settings.
+
+**Phase 7 — Final Testing**
+Test functionality, database integrity, UI responsiveness, notification reliability, and offline operation.
+
+### Final Deliverables
+
+Provide:
+
+1. Complete Android Studio project.
+2. Clean, organized, maintainable Kotlin source code.
+3. Room database implementation and migrations.
+4. Functional Jetpack Compose UI.
+5. Working notifications.
+6. Working backup and restore.
+7. Unit and UI tests.
+8. Application icon and required assets.
+9. A release-ready APK.
+10. A signed release build where signing credentials are provided.
+11. Setup and build instructions.
+12. A README documenting architecture, features, limitations, and known issues.
+
+Do not describe incomplete features as completed.
+
+Clearly distinguish implemented, partially implemented, and unimplemented functionality.
+
+Prioritize a stable, fully functional core application over an oversized collection of unfinished features.
+
+---
+
+# FINAL PRODUCT VISION
+
+Create an application that feels like a personal companion rather than a complicated productivity dashboard.
+
+It should help the user answer five questions:
+
+1. What should I do right now?
+2. What is the next important task?
+3. How consistent have I been?
+4. Where am I struggling?
+5. How can I improve tomorrow?
+
+The overall experience must remain calm, motivating, intelligent, reliable, and extremely easy to use.
+
+**The most important principle: Build a real, fully functional, offline-first Android application — not just an attractive prototype.**

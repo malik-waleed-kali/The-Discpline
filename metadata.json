@@ -1,0 +1,6 @@
+{
+  "name": "Discipline Assistant",
+  "description": "Personal Discipline Assistant: offline-first daily routine, prayer tracker, gym workout studio, focus timer, habit streaks, calendar history, and analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
